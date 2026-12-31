@@ -9,12 +9,12 @@ const routes = [
   [1, 2, 3, 4, 5, 6], [2, 3, 4, 5, 1, 6], [3, 4, 5, 1, 2, 6],
   [4, 5, 1, 2, 3, 6], [5, 1, 2, 3, 4, 6]
 ];
-const stationAnswers = ["YUSUF", "SEHATI", "MAZMUR", null, "JALAN", "BERSYUKUR"];
+const stationAnswers = ["YUSUF", "SEHATI", "MAZMUR", null, "JALAN", "IMAN DAN PENGHARAPAN"];
 const anagrams = [
   { letters: "AUSPLU", answer: "PAULUS" },
   { letters: "ETGRNA", answer: "TERANG" },
   { letters: "AKUBY", answer: "YAKUB" },
-  { letters: "IRKYOE", answer: "YERIKO" },
+  { letters: "IRKHYOE", answer: "YERIKHO" },
   { letters: "SUUYN", answer: "YUNUS" }
 ];
 const landmarks = [/rak buku/i, /banner natal/i, /microwave/i, /belakang monitor/i, /area tangga/i, /kotak persembahan/i];
@@ -49,6 +49,10 @@ for (const [index, route] of routes.entries()) {
       assert.ok(before.question);
       assert.equal(before.clue, undefined);
       assert.equal(before.letters, pos === 4 ? anagrams[index].letters : undefined);
+      if (pos === 6) {
+        assert.match(before.question, /Temui Haritian/);
+        assert.equal(submitAnswer(storage, team, scan(pos), "BERSYUKUR"), "wrong-answer");
+      }
       const answer = answerFor(team, pos);
       assert.equal(submitAnswer(storage, team, scan(pos), ` ${answer.toLowerCase()} `), "accepted");
 
@@ -81,6 +85,9 @@ test("Pos 4 menampilkan anagram tetap untuk tiap tim dan menolak semua kunci tim
     assert.equal(view.answer, undefined);
     assert.equal(viewFor(loadState(storage), scan(4)).letters, view.letters);
     assert.equal(submitAnswer(storage, team, pos4, expected.letters), "wrong-answer");
+    if (team === 4) {
+      assert.equal(submitAnswer(storage, team, pos4, "YERIKO"), "wrong-answer");
+    }
     for (const other of anagrams.filter((option) => option !== expected)) {
       assert.equal(submitAnswer(storage, team, pos4, other.answer), "wrong-answer", `Tim ${team}`);
     }
@@ -90,11 +97,11 @@ test("Pos 4 menampilkan anagram tetap untuk tiap tim dan menolak semua kunci tim
   }
 });
 
-test("kelima anagram berbeda dan memuat seluruh huruf jawaban 5–6 huruf", () => {
+test("kelima anagram berbeda dan memuat seluruh huruf jawaban 5–7 huruf", () => {
   assert.equal(new Set(anagrams.map(({ answer }) => answer)).size, 5);
   assert.equal(new Set(anagrams.map(({ letters }) => letters)).size, 5);
   for (const { letters, answer } of anagrams) {
-    assert.match(answer, /^[A-Z]{5,6}$/);
+    assert.match(answer, /^[A-Z]{5,7}$/);
     assert.notEqual(letters, answer);
     assert.deepEqual([...letters].sort(), [...answer].sort());
     assert.ok(!stationAnswers.includes(answer));
