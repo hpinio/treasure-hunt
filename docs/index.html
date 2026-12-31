@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="robots" content="noindex">
+  <title>Treasure Hunt Gereja</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main class="card">
+    <header>
+      <h1>Treasure Hunt Gereja</h1>
+      <div class="team-field">
+        <label for="team">Tim</label>
+        <select id="team" disabled>
+          <option value="">Pilih tim</option>
+          <option value="1">Tim 1</option>
+          <option value="2">Tim 2</option>
+          <option value="3">Tim 3</option>
+          <option value="4">Tim 4</option>
+          <option value="5">Tim 5</option>
+        </select>
+      </div>
+    </header>
+    <p id="notice" class="notice" role="status">Pilih tim di HP yang akan dipakai untuk memindai semua QR.</p>
+    <section id="clue" class="clue" aria-labelledby="clue-title" hidden>
+      <h2 id="clue-title">Petunjuk berikutnya</h2>
+      <p id="clue-text"></p>
+    </section>
+    <form id="challenge" hidden>
+      <h2 id="station"></h2>
+      <p id="question"></p>
+      <label for="answer">Kunci jawaban</label>
+      <input id="answer" type="text" required maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="primary" type="submit" id="submit">Kirim jawaban</button>
+    </form>
+    <p id="feedback" class="error" role="alert" hidden></p>
+    <div class="progress" id="progress" hidden>
+      <label for="meter" id="score">0 dari 6 pos selesai</label>
+      <progress id="meter" max="6" value="0"></progress>
+    </div>
+    <details hidden id="reset">
+      <summary>Reset progres di HP ini</summary>
+      <div class="reset-options">
+        <button id="reset-team" type="button">Reset tim ini</button>
+        <button id="reset-all" type="button">Reset semua tim</button>
+      </div>
+    </details>
+    <noscript>Aktifkan JavaScript untuk bermain.</noscript>
+  </main>
+</body>
+</html>
