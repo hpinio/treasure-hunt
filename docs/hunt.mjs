@@ -25,7 +25,7 @@ const stations = [
       { letters: "AUSPLU", answer: "PAULUS" },
       { letters: "ETGRNA", answer: "TERANG" },
       { letters: "AKUBY", answer: "YAKUB" },
-      { letters: "IRKYOE", answer: "YERIKO" },
+      { letters: "IRKHYOE", answer: "YERIKHO" },
       { letters: "SUUYN", answer: "YUNUS" }
     ]
   },
@@ -38,8 +38,8 @@ const stations = [
   {
     title: "Ruang Utama",
     clue: "Cari QR di kotak persembahan di Ruang Utama.",
-    question: "Temui Kak Martinus atau Kak Dhinda dan selesaikan tantangan dari mereka. Setelah selesai, minta kunci jawaban dan masukkan di bawah.",
-    answer: "BERSYUKUR"
+    question: "Temui Haritian dan selesaikan tantangan yang diberikan. Setelah selesai, minta kunci jawaban dan masukkan di bawah.",
+    answer: "IMAN DAN PENGHARAPAN"
   }
 ];
 
