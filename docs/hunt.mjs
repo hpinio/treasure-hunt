@@ -2,13 +2,13 @@ const stations = [
   {
     title: "Pintu Masuk",
     clue: "Cari QR di rak buku atau rak amplop persembahan di pintu masuk.",
-    question: "Aku dikenal sebagai pemimpi yang tetap setia meski dijual saudara-saudaranya dan dipenjara di Mesir. Siapakah aku? (Bonus: sebutkan satu sifat baiknya.)",
+    question: "Aku dikenal sebagai pemimpi yang tetap setia meski dijual saudara-saudaranya dan dipenjara di Mesir. Siapakah aku?",
     answer: "YUSUF"
   },
   {
     title: "Sudut Sekolah Minggu",
     clue: "Cari QR di banner Natal di Sudut Sekolah Minggu.",
-    question: "Ambil satu foto kelompok dengan pose kompak di depan banner Natal. Kirim foto ke grup panitia, lalu minta kata kunci kekompakan tim kepada panitia.",
+    question: "Ambil satu foto kelompok dengan pose kompak di depan banner Natal. Tunjukkan foto ke PakGem atau PakWaGem, lalu minta kunci jawaban dari mereka.",
     answer: "SEHATI"
   },
   {
@@ -32,13 +32,13 @@ const stations = [
   {
     title: "Tangga Pintu Masuk",
     clue: "Cari QR di pintu masuk area tangga.",
-    question: 'Yesaya 40:3: "Persiapkanlah di padang gurun ___ untuk TUHAN, luruskanlah di padang belantara ___ raya bagi Allah kita!" Ketik satu kata yang mengisi kedua bagian kosong. (Bonus: sebutkan satu sikap hati yang ingin tim luruskan menjelang tahun baru.)',
+    question: 'Yesaya 40:3: "Persiapkanlah di padang gurun ___ untuk TUHAN, luruskanlah di padang belantara ___ raya bagi Allah kita!" Ketik satu kata yang mengisi kedua bagian kosong.',
     answer: "JALAN"
   },
   {
     title: "Ruang Utama",
     clue: "Cari QR di kotak persembahan di Ruang Utama.",
-    question: "Tulis satu kalimat ucapan syukur tim atas penyertaan tahun ini. Tunjukkan ke panitia dan minta kata kunci penutup.",
+    question: "Temui Kak Martinus atau Kak Dhinda dan selesaikan tantangan dari mereka. Setelah selesai, minta kunci jawaban dan masukkan di bawah.",
     answer: "BERSYUKUR"
   }
 ];

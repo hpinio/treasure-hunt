@@ -1,7 +1,7 @@
 import {
   loadState, parseStation, resetAllTeams, resetTeam, selectTeam, storageKey,
   submitAnswer, viewFor
-} from "./hunt.mjs?v=1.1";
+} from "./hunt.mjs?v=1.1.1";
 
 const scan = parseStation(location.search);
 const teamSelect = document.getElementById("team");
@@ -28,9 +28,16 @@ const messages = {
   home: "Pindai QR di lokasi pada petunjuk di bawah.",
   invalid: "Tautan pos tidak valid. Pindai lagi QR pada lokasi sesuai petunjuk.",
   completed: "Pos ini sudah tercatat selesai. Ikuti petunjuk berikutnya.",
-  "wrong-station": "QR ini belum giliran tim kalian. Ikuti petunjuk berikutnya.",
+  "wrong-station": "QR ini belum giliran tim kalian. Ikuti petunjuk di bawah untuk menuju pos yang benar.",
   question: "Selesaikan tantangan untuk membuka petunjuk berikutnya.",
-  finished: "Enam pos selesai! Kumpulkan tim dan temui panitia di Meja Panitia / Kotak Bertanda Pita untuk mengambil harta karun, foto, dan doa penutup."
+  finished: "Selamat, Enam pos Selesai! Temui Haritian dan tunjukkan layar ini untuk mendapatkan harta karun."
+};
+
+const noticeTones = {
+  completed: "success",
+  finished: "success",
+  invalid: "error",
+  "wrong-station": "error"
 };
 
 let displayedTeam = null;
@@ -63,8 +70,9 @@ function render(result) {
   clueTitle.textContent = view.step === 0 ? "Petunjuk awal" : "Petunjuk berikutnya";
   clueText.textContent = view.clue ?? "";
   clueBox.hidden = !view.clue;
-  notice.dataset.tone = ["completed", "finished"].includes(view.status) ? "success" : "info";
-  notice.textContent = result === "team-changed"
+  const teamChanged = result === "team-changed";
+  notice.dataset.tone = teamChanged ? "error" : (noticeTones[view.status] ?? "info");
+  notice.textContent = teamChanged
     ? "Tim di HP ini berubah. Periksa tim yang tampil, lalu mulai lagi dari petunjuknya."
     : messages[view.status];
   showFeedback(result === "wrong-answer" ? "Jawaban belum tepat. Coba lagi atau tanya panitia." : "");
