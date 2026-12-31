@@ -1,7 +1,7 @@
 import {
   loadState, parseStation, resetAllTeams, resetTeam, selectTeam, storageKey,
   submitAnswer, viewFor
-} from "./hunt.mjs";
+} from "./hunt.mjs?v=1.1";
 
 const scan = parseStation(location.search);
 const teamSelect = document.getElementById("team");
