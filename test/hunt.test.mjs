@@ -9,10 +9,21 @@ const routes = [
   [1, 2, 3, 4, 5, 6], [2, 3, 4, 5, 1, 6], [3, 4, 5, 1, 2, 6],
   [4, 5, 1, 2, 3, 6], [5, 1, 2, 3, 4, 6]
 ];
-const answers = ["YUSUF", "SEHATI", "MAZMUR", "TERANG", "JALAN", "BERSYUKUR"];
+const stationAnswers = ["YUSUF", "SEHATI", "MAZMUR", null, "JALAN", "BERSYUKUR"];
+const anagrams = [
+  { letters: "AUSPLU", answer: "PAULUS" },
+  { letters: "ETGRNA", answer: "TERANG" },
+  { letters: "AKUBY", answer: "YAKUB" },
+  { letters: "IRKYOE", answer: "YERIKO" },
+  { letters: "SUUYN", answer: "YUNUS" }
+];
 const landmarks = [/rak buku/i, /banner natal/i, /microwave/i, /belakang monitor/i, /area tangga/i, /kotak persembahan/i];
 const scan = (pos) => parseStation(`?pos=${pos}`);
 const start = parseStation("");
+
+function answerFor(team, pos) {
+  return pos === 4 ? anagrams[team - 1].answer : stationAnswers[pos - 1];
+}
 
 function memoryStorage() {
   const data = new Map();
@@ -37,7 +48,9 @@ for (const [index, route] of routes.entries()) {
       assert.equal(before.step, step);
       assert.ok(before.question);
       assert.equal(before.clue, undefined);
-      assert.equal(submitAnswer(storage, team, scan(pos), ` ${answers[pos - 1].toLowerCase()} `), "accepted");
+      assert.equal(before.letters, pos === 4 ? anagrams[index].letters : undefined);
+      const answer = answerFor(team, pos);
+      assert.equal(submitAnswer(storage, team, scan(pos), ` ${answer.toLowerCase()} `), "accepted");
 
       const after = viewFor(loadState(storage), scan(pos));
       assert.equal(after.step, step + 1);
@@ -51,6 +64,64 @@ for (const [index, route] of routes.entries()) {
   });
 }
 
+test("Pos 4 menampilkan anagram tetap untuk tiap tim dan menolak semua kunci tim lain", () => {
+  const pos4 = scan(4);
+  const storage = memoryStorage();
+  for (const [index, route] of routes.entries()) {
+    const team = index + 1;
+    const step = route.indexOf(4);
+    const expected = anagrams[index];
+    selectTeam(storage, team);
+    for (const pos of route.slice(0, step)) {
+      assert.equal(submitAnswer(storage, team, scan(pos), answerFor(team, pos)), "accepted");
+    }
+
+    const view = viewFor(loadState(storage), pos4);
+    assert.equal(view.letters, expected.letters);
+    assert.equal(view.answer, undefined);
+    assert.equal(viewFor(loadState(storage), scan(4)).letters, view.letters);
+    assert.equal(submitAnswer(storage, team, pos4, expected.letters), "wrong-answer");
+    for (const other of anagrams.filter((option) => option !== expected)) {
+      assert.equal(submitAnswer(storage, team, pos4, other.answer), "wrong-answer", `Tim ${team}`);
+    }
+    assert.equal(loadState(storage).steps[index], step);
+    assert.equal(submitAnswer(storage, team, pos4, expected.answer), "accepted");
+    assert.equal(viewFor(loadState(storage), pos4).letters, undefined);
+  }
+});
+
+test("kelima anagram berbeda dan memuat seluruh huruf jawaban 5–6 huruf", () => {
+  assert.equal(new Set(anagrams.map(({ answer }) => answer)).size, 5);
+  assert.equal(new Set(anagrams.map(({ letters }) => letters)).size, 5);
+  for (const { letters, answer } of anagrams) {
+    assert.match(answer, /^[A-Z]{5,6}$/);
+    assert.notEqual(letters, answer);
+    assert.deepEqual([...letters].sort(), [...answer].sort());
+    assert.ok(!stationAnswers.includes(answer));
+  }
+});
+
+test("QR Pos 4 tidak menampilkan anagram ketika belum giliran tim", () => {
+  const storage = memoryStorage();
+  selectTeam(storage, 1);
+  const view = viewFor(loadState(storage), scan(4));
+  assert.equal(view.status, "wrong-station");
+  assert.equal(view.letters, undefined);
+  assert.equal(submitAnswer(storage, 1, scan(4), "PAULUS"), "wrong-station");
+});
+
+test("progres v1 tetap berlaku jika tim sudah menyelesaikan Pos 4", () => {
+  const storage = memoryStorage();
+  storage.setItem("hpinio.treasure-hunt.v1", JSON.stringify({ team: 1, steps: [4, 0, 0, 0, 0] }));
+  const view = viewFor(loadState(storage), scan(4));
+  assert.equal(view.status, "completed");
+  assert.equal(view.step, 4);
+  assert.equal(view.letters, undefined);
+  assert.match(view.clue, /area tangga/i);
+  assert.equal(submitAnswer(storage, 1, scan(4), "PAULUS"), "completed");
+  assert.equal(viewFor(loadState(storage), scan(5)).status, "question");
+});
+
 test("lima tim mengunjungi pos berbeda pada tiap putaran sebelum final", () => {
   const actual = routes.map((_, index) => routeForTeam(index + 1));
   for (let step = 0; step < 5; step++) {
@@ -62,7 +133,7 @@ test("lima tim mengunjungi pos berbeda pada tiap putaran sebelum final", () => {
 test("lima pos belum berarti finis dan membuka petunjuk ke Pos 6", () => {
   const storage = memoryStorage();
   selectTeam(storage, 1);
-  for (let pos = 1; pos <= 5; pos++) submitAnswer(storage, 1, scan(pos), answers[pos - 1]);
+  for (let pos = 1; pos <= 5; pos++) submitAnswer(storage, 1, scan(pos), answerFor(1, pos));
   const view = viewFor(loadState(storage), start);
   assert.equal(view.status, "home");
   assert.equal(view.step, 5);
@@ -77,7 +148,7 @@ test("Pos 6 dan pos yang belum giliran menolak jawaban benar sekalipun", () => {
     assert.equal(gate.status, "wrong-station");
     assert.equal(gate.question, undefined);
     assert.match(gate.clue, /belakang monitor/i);
-    assert.equal(submitAnswer(storage, 4, scan(pos), answers[pos - 1]), "wrong-station");
+    assert.equal(submitAnswer(storage, 4, scan(pos), answerFor(4, pos)), "wrong-station");
   }
   assert.equal(loadState(storage).steps[3], 0);
 });
