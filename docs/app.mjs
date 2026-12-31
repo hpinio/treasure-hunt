@@ -14,6 +14,7 @@ const notice = document.getElementById("notice");
 const feedback = document.getElementById("feedback");
 const stationTitle = document.getElementById("station");
 const question = document.getElementById("question");
+const anagram = document.getElementById("anagram");
 const clueBox = document.getElementById("clue");
 const clueTitle = document.getElementById("clue-title");
 const clueText = document.getElementById("clue-text");
@@ -54,6 +55,8 @@ function render(result) {
   challenge.hidden = !showQuestion;
   stationTitle.textContent = showQuestion ? `Pos ${scan.id} · ${view.title}` : "";
   question.textContent = view.question ?? "";
+  anagram.textContent = view.letters?.split("").join(" ") ?? "";
+  anagram.hidden = !view.letters;
   if (!showQuestion || displayedTeam !== state.team) answerInput.value = "";
   displayedTeam = state.team;
 

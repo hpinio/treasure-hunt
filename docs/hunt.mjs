@@ -20,8 +20,14 @@ const stations = [
   {
     title: "Sudut Multimedia",
     clue: "Cari QR di belakang monitor komputer di Sudut Multimedia.",
-    question: 'Dalam Yohanes 8:12, Yesus berkata, "Akulah ___ dunia; barangsiapa mengikut Aku, ia tidak akan berjalan dalam kegelapan." Ketik satu kata yang melengkapinya.',
-    answer: "TERANG"
+    question: "Susun semua huruf acak ini menjadi satu kata yang berkaitan dengan Alkitab. Ketik kata yang sudah tersusun.",
+    anagrams: [
+      { letters: "AUSPLU", answer: "PAULUS" },
+      { letters: "ETGRNA", answer: "TERANG" },
+      { letters: "AKUBY", answer: "YAKUB" },
+      { letters: "IRKYOE", answer: "YERIKO" },
+      { letters: "SUUYN", answer: "YUNUS" }
+    ]
   },
   {
     title: "Tangga Pintu Masuk",
@@ -40,6 +46,10 @@ const stations = [
 export const teamCount = stations.length - 1;
 export const stationCount = stations.length;
 export const storageKey = "hpinio.treasure-hunt.v1";
+
+function challengeForTeam(station, team) {
+  return station.anagrams?.[team - 1] ?? station;
+}
 
 function validNumber(value, max) {
   return Number.isInteger(value) && value >= 1 && value <= max;
@@ -120,7 +130,8 @@ export function viewFor(state, scan) {
   const scannedStep = route.indexOf(scan.id);
   if (scannedStep >= 0 && scannedStep < step) return { ...context, status: "completed" };
   if (scan.id !== next) return { ...context, status: "wrong-station" };
-  return { step, status: "question", title: station.title, question: station.question };
+  const { letters } = challengeForTeam(station, state.team);
+  return { step, status: "question", title: station.title, question: station.question, letters };
 }
 
 export function submitAnswer(storage, team, scan, answer) {
@@ -129,7 +140,8 @@ export function submitAnswer(storage, team, scan, answer) {
 
   const view = viewFor(state, scan);
   if (view.status !== "question") return view.status;
-  if (typeof answer !== "string" || answer.trim().toUpperCase() !== stations[scan.id - 1].answer) {
+  const challenge = challengeForTeam(stations[scan.id - 1], team);
+  if (typeof answer !== "string" || answer.trim().toUpperCase() !== challenge.answer) {
     return "wrong-answer";
   }
 
